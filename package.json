@@ -1,0 +1,23 @@
+{
+  "name": "clinicflow",
+  "version": "1.0.0",
+  "description": "**Project Type:** Full Stack Web Application (MERN Stack)  \r **Difficulty Level:** Intermediate to Advanced  \r **Project Category:** Healthcare SaaS  \r **Target Users:** Doctors, Dental Clinics, Receptionists and Clinic Administrators  \r **Development Approach:** Individual or Team Project (as assigned by instructor)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadaf266/ClinicFlow.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/shadaf266/ClinicFlow/issues"
+  },
+  "homepage": "https://github.com/shadaf266/ClinicFlow#readme"
+}
