@@ -1,0 +1,154 @@
+
+/* ANALYTICS OVERVIEW */
+
+.analytics-overview {
+  margin: 28px 0;
+}
+
+.analytics-overview h2 {
+  font-size: 21px;
+  color: #1e293b;
+  margin-bottom: 18px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.analytics-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.analytics-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+}
+
+.analytics-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.analytics-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.analytics-card h2 {
+  font-size: 27px;
+  color: #0f172a;
+  margin: 20px 0 8px;
+}
+
+.analytics-card p {
+  color: #94a3b8;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* PAYMENT FORM */
+
+.payment-form-container {
+  max-width: 650px;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.payment-form-container h2 {
+  margin-top: 0;
+  color: #1e293b;
+}
+
+.payment-form-container p {
+  color: #64748b;
+}
+
+.payment-form-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.payment-form-container label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.payment-form-container input,
+.payment-form-container select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+}
+
+.payment-form-container input:focus,
+.payment-form-container select:focus {
+  border-color: #2563eb;
+}
+
+.payment-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+  margin-top: 12px;
+  background: #eff6ff;
+  border-radius: 9px;
+  color: #1e40af;
+}
+
+.payment-form-container button {
+  margin-top: 12px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.payment-form-container button:hover {
+  background: #1d4ed8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .analytics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-form-container {
+    padding: 16px;
+  }
+}
