@@ -4,6 +4,9 @@ import Register from "../features/auth/Register";
 import Dashboard from "../features/dashboard/Dashboard";
 import MainLayout from "../components/layout/MainLayout";
 import PageHeader from "../components/layout/PageHeader";
+import PrescriptionForm from "../features/prescriptions/PrescriptionForm";
+import FollowUpList from "../features/followups/FollowUpList";
+import FollowUpForm from "../features/followups/FollowUpForm";
 
 // Temporary placeholder until each teammate adds their module page
 const Placeholder = ({ title }) => <PageHeader title={title} />;
@@ -24,6 +27,9 @@ export default function AppRoutes() {
         <Route path="/followups" element={<Placeholder title="Follow-ups" />} />
         <Route path="/billing" element={<Placeholder title="Billing" />} />
         <Route path="/analytics" element={<Placeholder title="Analytics" />} />
+        <Route path="/prescriptions/new" element={<PrescriptionForm />} />
+        <Route path="/followups" element={<FollowUpList />} />
+        <Route path="/followups/new" element={<FollowUpForm />} />
       </Route>
     </Routes>
   );
