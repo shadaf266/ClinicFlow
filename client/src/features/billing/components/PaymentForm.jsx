@@ -1,15 +1,22 @@
+
 import "./billing-components.css";
 import { useState } from "react";
 
-const PaymentForm = () => {
-  const [formData, setFormData] = useState({
-    patientId: "",
-    appointmentId: "",
-    consultationFee: "",
-    medicineCharges: "0",
-    paymentMethod: "cash",
-    paymentStatus: "paid",
-  });
+const API_URL = "http://localhost:5000/api/billing/payments";
+
+const initialFormData = {
+  patientId: "",
+  appointmentId: "",
+  consultationFee: "",
+  medicineCharges: "0",
+  paymentMethod: "cash",
+  paymentStatus: "paid",
+};
+
+const PaymentForm = ({ onSuccess }) => {
+  const [formData, setFormData] = useState(initialFormData);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -24,18 +31,47 @@ const PaymentForm = () => {
     Number(formData.consultationFee || 0) +
     Number(formData.medicineCharges || 0);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("Payment Form Data:", {
-      ...formData,
-      totalAmount,
-    });
+    try {
+      setSaving(true);
+      setError("");
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...formData,
+          consultationFee: Number(formData.consultationFee),
+          medicineCharges: Number(formData.medicineCharges),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Payment save nahi hua");
+      }
+
+      setFormData(initialFormData);
+
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <div className="payment-form-container">
-        <h3>New Payment Details</h3>
+      <h3>New Payment Details</h3>
+
       <form onSubmit={handleSubmit}>
         <label>Patient ID</label>
         <input
@@ -102,8 +138,10 @@ const PaymentForm = () => {
           <option value="failed">Failed</option>
         </select>
 
-        <button type="submit">
-          Save Payment
+        {error && <p className="payment-error">{error}</p>}
+
+        <button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save Payment"}
         </button>
       </form>
     </div>
