@@ -1,9 +1,10 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { sendSuccess } from "../utils/ApiResponse.js";
+import { protect } from "../middleware/auth.middleware.js";
 import authRoutes from "../modules/auth/auth.routes.js";
 import prescriptionRoutes from "../modules/prescriptions/prescription.routes.js";
-
+import followupRoutes from "../modules/followups/followup.routes.js";
 
 const router = Router();
 
@@ -20,7 +21,8 @@ router.get("/health", (req, res) => {
   });
 });
 
-router.use("/auth", authRoutes);
-router.use("/prescriptions", prescriptionRoutes);
+router.use("/auth", authRoutes); // public
+router.use("/prescriptions", protect, prescriptionRoutes); // protected
+router.use("/followups", protect, followupRoutes); // protected
 
 export default router;

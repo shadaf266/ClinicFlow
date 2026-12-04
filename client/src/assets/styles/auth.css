@@ -104,3 +104,12 @@
 .auth-footer a:hover {
   text-decoration: underline;
 }
+
+.form-error {
+  display: block;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: #fee2e2;
+  text-align: center;
+}

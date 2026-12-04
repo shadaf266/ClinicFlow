@@ -1,3 +1,5 @@
+export const TOKEN_KEY = "clinicflow_token";
+
 export const NAV_ITEMS = [
   { label: "Dashboard", path: "/dashboard", icon: "🏠" },
   { label: "Patients", path: "/patients", icon: "🧑‍⚕️" },

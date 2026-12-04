@@ -1,15 +1,28 @@
 import { sendSuccess } from "../../utils/ApiResponse.js";
-import { createPrescription } from "./prescription.service.js";
+import {
+  createPrescription,
+  getPrescriptions,
+  getPatientHistory,
+} from "./prescription.service.js";
 
 export const create = async (req, res) => {
-  // TODO (Day 4): use req.user._id only, remove the req.body.doctor fallback
-  const doctorId = req.user?._id ?? req.body.doctor;
-
-  const prescription = await createPrescription(req.body, doctorId);
-
+  const prescription = await createPrescription(req.body, req.user._id);
   return sendSuccess(res, {
     statusCode: 201,
     message: "Prescription created successfully",
     data: prescription,
+  });
+};
+
+export const list = async (req, res) => {
+  const data = await getPrescriptions(req.query, req.user);
+  return sendSuccess(res, { message: "Prescriptions fetched", data });
+};
+
+export const history = async (req, res) => {
+  const prescriptions = await getPatientHistory(req.params.patientId);
+  return sendSuccess(res, {
+    message: "Prescription history fetched",
+    data: { prescriptions, count: prescriptions.length },
   });
 };

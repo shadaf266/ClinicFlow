@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router-dom";
+import useAuth from "../../hooks/useAuth";
 
 export default function Navbar({ onMenuClick }) {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
-  // TODO (Day 4-5): replace with user from AuthContext and real logout
-  const user = { name: "Shadaf", role: "Admin" };
-
-  const handleLogout = () => navigate("/login");
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     <header className="navbar">
@@ -21,8 +23,8 @@ export default function Navbar({ onMenuClick }) {
 
       <div className="navbar-right">
         <div className="navbar-user">
-          <span className="navbar-name">{user.name}</span>
-          <span className="navbar-role">{user.role}</span>
+          <span className="navbar-name">{user?.name}</span>
+          <span className="navbar-role">{user?.role}</span>
         </div>
         <button type="button" className="navbar-logout" onClick={handleLogout}>
           Logout
