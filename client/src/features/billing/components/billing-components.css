@@ -589,3 +589,64 @@
     flex-direction: column;
   }
 }
+
+
+/* =====================================
+   NO EXISTING BILL MESSAGE
+===================================== */
+
+.billing-no-bill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  border-radius: 10px;
+}
+
+.billing-no-bill-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 50%;
+  font-size: 24px;
+}
+
+.billing-no-bill h3 {
+  margin: 0 0 5px;
+  color: #92400e;
+  font-size: 15px;
+}
+
+.billing-no-bill p {
+  margin: 0;
+  color: #a16207;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* EXISTING BILL MESSAGE */
+
+.billing-record-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* BUTTON DISABLED */
+
+.billing-generate-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

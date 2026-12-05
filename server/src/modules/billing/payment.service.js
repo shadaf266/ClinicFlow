@@ -19,7 +19,6 @@ export const createPaymentService = async (paymentData) => {
     paymentStatus = "pending",
   } = paymentData;
 
-  // Required fields validation
   if (!patientId || !appointmentId) {
     throw new Error("Patient ID and Appointment ID are required");
   }
@@ -32,11 +31,9 @@ export const createPaymentService = async (paymentData) => {
     throw new Error("Consultation fee is required");
   }
 
-  // Convert amounts into numbers
   const consultation = Number(consultationFee);
   const medicine = Number(medicineCharges);
 
-  // Amount validation
   if (
     !Number.isFinite(consultation) ||
     !Number.isFinite(medicine) ||
@@ -46,13 +43,9 @@ export const createPaymentService = async (paymentData) => {
     throw new Error("Invalid payment amount");
   }
 
-  // Calculate total on backend
   const totalAmount = consultation + medicine;
-
-  // Generate invoice number
   const invoiceNumber = generateInvoiceNumber();
 
-  // Create payment document
   const payment = await Payment.create({
     patientId,
     appointmentId,
@@ -65,4 +58,25 @@ export const createPaymentService = async (paymentData) => {
   });
 
   return payment;
+};
+
+// Get All Payments Service
+export const getAllPaymentsService = async () => {
+  const payments = await Payment.find().sort({
+    createdAt: -1,
+  });
+
+  return payments;
+};
+
+
+// Get Payment History by Patient ID
+export const getPaymentHistoryService = async (patientId) => {
+  const paymentHistory = await Payment.find({
+    patientId: patientId,
+  }).sort({
+    createdAt: -1,
+  });
+
+  return paymentHistory;
 };

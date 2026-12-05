@@ -1,0 +1,76 @@
+import mongoose from "mongoose";
+import {
+  createPaymentService,
+  getAllPaymentsService,
+  getPaymentHistoryService,
+} from "./payment.service.js";  
+
+export const createPayment = async (req, res) => {
+  try {
+    const payment = await createPaymentService(req.body);
+
+    return res.status(201).json({
+      success: true,
+      message: "Payment created successfully",
+      data: payment,
+    });
+  } catch (error) {
+    console.error("Create Payment Error:", error.message);
+
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const getAllPayments = async (req, res) => {
+  try {
+    const payments = await getAllPaymentsService();
+
+    return res.status(200).json({
+      success: true,
+      message: "Payments fetched successfully",
+      count: payments.length,
+      data: payments,
+    });
+  } catch (error) {
+    console.error("Get Payments Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch payments",
+    });
+  }
+};
+
+
+export const getPaymentHistory = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+
+   
+    if (!mongoose.isValidObjectId(patientId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Patient ID",
+      });
+    }
+
+    const payments = await getPaymentHistoryService(patientId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Payment history fetched successfully",
+      count: payments.length,
+      data: payments,
+    });
+  } catch (error) {
+    console.error("Payment History Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch payment history",
+    });
+  }
+};
