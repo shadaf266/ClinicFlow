@@ -8,7 +8,7 @@ const generateInvoiceNumber = () => {
   )}`;
 };
 
-// Create Payment Service
+// CREATE PAYMENT SERVICE
 export const createPaymentService = async (paymentData) => {
   const {
     patientId,
@@ -60,7 +60,7 @@ export const createPaymentService = async (paymentData) => {
   return payment;
 };
 
-// Get All Payments Service
+// GET ALL PAYMENTS SERVICE
 export const getAllPaymentsService = async () => {
   const payments = await Payment.find().sort({
     createdAt: -1,
@@ -69,14 +69,32 @@ export const getAllPaymentsService = async () => {
   return payments;
 };
 
-
-// Get Payment History by Patient ID
+// GET PAYMENT HISTORY BY PATIENT ID
 export const getPaymentHistoryService = async (patientId) => {
   const paymentHistory = await Payment.find({
-    patientId: patientId,
+    patientId,
   }).sort({
     createdAt: -1,
   });
 
   return paymentHistory;
+};
+
+// UPDATE PAYMENT STATUS SERVICE
+export const updatePaymentStatusService = async (
+  paymentId,
+  paymentStatus
+) => {
+  const payment = await Payment.findByIdAndUpdate(
+    paymentId,
+    {
+      paymentStatus,
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+
+  return payment;
 };

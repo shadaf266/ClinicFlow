@@ -10,6 +10,7 @@ import "./billing-components.css";
 const BillingDetailsModal = ({
   searchData,
   onClose,
+  onBillCreated,
   existingBill = null,
 }) => {
   const [consultationFee, setConsultationFee] = useState("400");
@@ -19,8 +20,7 @@ const BillingDetailsModal = ({
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
 
-  // Temporary sample data.
-  // Replace with Patient and Appointment API responses later.
+  // Temporary sample patient data
   const patient = {
     name: "Sample Patient",
     patientCode:
@@ -33,6 +33,7 @@ const BillingDetailsModal = ({
     address: "Patient address will appear here",
   };
 
+  // Temporary sample appointment data
   const appointment = {
     appointmentNo:
       searchData?.type === "appointment"
@@ -44,7 +45,7 @@ const BillingDetailsModal = ({
     status: "Not connected",
   };
 
-  // Calculate total amount
+  // Calculate total
   const totalAmount =
     Number(consultationFee || 0) +
     Number(medicineCharges || 0);
@@ -56,14 +57,14 @@ const BillingDetailsModal = ({
       maximumFractionDigits: 2,
     })}`;
 
-  // Generate PDF invoice using separate React component
+  // Generate invoice and notify dashboard
   const handleGenerateBill = () => {
     setError("");
 
     const consultation = Number(consultationFee);
     const medicine = Number(medicineCharges);
 
-    // Validate amounts
+    // Validate charges
     if (
       consultationFee === "" ||
       medicineCharges === "" ||
@@ -76,7 +77,7 @@ const BillingDetailsModal = ({
       return;
     }
 
-    // Prevent duplicate invoice generation
+    // Prevent duplicate bill creation
     if (existingBill) {
       setError(
         "An existing bill was found. Duplicate bill creation is not allowed."
@@ -84,7 +85,7 @@ const BillingDetailsModal = ({
       return;
     }
 
-    // Open window directly from user click
+    // Open window directly from click to avoid popup blocker
     const printWindow = window.open("", "_blank");
 
     if (!printWindow) {
@@ -96,7 +97,6 @@ const BillingDetailsModal = ({
 
     setGenerating(true);
 
-    // Invoice data
     const invoice = {
       invoiceNumber: `INV-${Date.now()}`,
       invoiceDate: new Date().toLocaleDateString("en-IN"),
@@ -113,12 +113,12 @@ const BillingDetailsModal = ({
     };
 
     try {
-      // Render separate InvoiceTemplate component into HTML
+      // Render InvoiceTemplate
       const invoiceMarkup = renderToStaticMarkup(
         <InvoiceTemplate invoice={invoice} />
       );
 
-      // Create printable document
+      // Build printable HTML document
       printWindow.document.open();
 
       printWindow.document.write(`
@@ -130,10 +130,7 @@ const BillingDetailsModal = ({
               name="viewport"
               content="width=device-width, initial-scale=1.0"
             />
-
-            <title>
-              ClinicFlow Invoice - ${invoice.invoiceNumber}
-            </title>
+            <title>ClinicFlow Invoice - ${invoice.invoiceNumber}</title>
 
             <style>
               ${invoiceCss}
@@ -146,7 +143,7 @@ const BillingDetailsModal = ({
         </html>
       `);
 
-      // Print after document and styles are loaded
+      // Print after invoice document loads
       printWindow.onload = () => {
         printWindow.focus();
         printWindow.print();
@@ -155,9 +152,15 @@ const BillingDetailsModal = ({
 
       printWindow.document.close();
 
+      // Send invoice data to Dashboard
+      if (onBillCreated) {
+        onBillCreated(invoice);
+      }
+
     } catch (err) {
       printWindow.close();
       setGenerating(false);
+
       setError(
         err.message || "Invoice generation failed."
       );
@@ -178,9 +181,7 @@ const BillingDetailsModal = ({
         <div className="billing-details-header">
           <div>
             <h2>Patient Billing</h2>
-            <p>
-              Search reference: {searchData?.value}
-            </p>
+            <p>Search reference: {searchData?.value}</p>
           </div>
 
           <button
@@ -291,34 +292,26 @@ const BillingDetailsModal = ({
               <div className="billing-info-grid">
                 <div>
                   <label>Invoice Number</label>
-                  <strong>
-                    {existingBill.invoiceNumber}
-                  </strong>
+                  <strong>{existingBill.invoiceNumber}</strong>
                 </div>
 
                 <div>
                   <label>Bill Date</label>
                   <strong>
                     {existingBill.paymentDate
-                      ? new Date(
-                          existingBill.paymentDate
-                        ).toLocaleDateString("en-IN")
+                      ? new Date(existingBill.paymentDate).toLocaleDateString("en-IN")
                       : "Not available"}
                   </strong>
                 </div>
 
                 <div>
                   <label>Payment Status</label>
-                  <strong>
-                    {existingBill.paymentStatus}
-                  </strong>
+                  <strong>{existingBill.paymentStatus}</strong>
                 </div>
 
                 <div>
                   <label>Payment Method</label>
-                  <strong>
-                    {existingBill.paymentMethod}
-                  </strong>
+                  <strong>{existingBill.paymentMethod}</strong>
                 </div>
               </div>
 
@@ -330,23 +323,19 @@ const BillingDetailsModal = ({
               </div>
 
               <p className="billing-modal-hint">
-                Existing invoice found. Duplicate bill
-                generation is disabled.
+                Existing invoice found. Duplicate bill generation is disabled.
               </p>
             </section>
           ) : (
             <>
               {/* New Bill Message */}
               <section className="billing-no-bill">
-                <div className="billing-no-bill-icon">
-                  +
-                </div>
+                <div className="billing-no-bill-icon">+</div>
 
                 <div>
                   <h3>No Existing Bill Found</h3>
                   <p>
-                    Prepare a new bill using the appointment
-                    charges below.
+                    Prepare a new bill using the appointment charges below.
                   </p>
                 </div>
               </section>
@@ -356,9 +345,7 @@ const BillingDetailsModal = ({
                 <div className="billing-section-heading">
                   <div>
                     <h3>New Bill Charges</h3>
-                    <p>
-                      Review and edit appointment charges
-                    </p>
+                    <p>Review and edit appointment charges</p>
                   </div>
 
                   <span className="billing-record-badge">
@@ -396,9 +383,7 @@ const BillingDetailsModal = ({
 
                 <div className="billing-final-total">
                   <span>Final Bill Amount</span>
-                  <strong>
-                    {formatCurrency(totalAmount)}
-                  </strong>
+                  <strong>{formatCurrency(totalAmount)}</strong>
                 </div>
               </section>
 
@@ -440,12 +425,9 @@ const BillingDetailsModal = ({
                 </div>
               </section>
 
-              {/* Error Message */}
+              {/* Error */}
               {error && (
-                <p
-                  className="payment-error"
-                  role="alert"
-                >
+                <p className="payment-error" role="alert">
                   {error}
                 </p>
               )}
@@ -479,6 +461,11 @@ const BillingDetailsModal = ({
               </div>
             </>
           )}
+
+          <p className="billing-modal-footer-note">
+            Demo invoice only. Database saving will be enabled after backend integration.
+          </p>
+
         </div>
       </div>
     </div>

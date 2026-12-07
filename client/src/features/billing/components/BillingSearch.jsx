@@ -6,6 +6,11 @@ const BillingSearch = ({ onSearch }) => {
   const [searchValue, setSearchValue] = useState("");
   const [searchType, setSearchType] = useState("patient");
 
+  const placeholderText =
+    searchType === "patient"
+      ? "Enter Patient ID (e.g. UDAY4821)"
+      : "Enter Appointment ID (e.g. APT-0910)";
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -41,16 +46,21 @@ const BillingSearch = ({ onSearch }) => {
         <div className="billing-search-input">
           <span>⌕</span>
 
-          <input
-            type="text"
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            placeholder={
-              searchType === "patient"
-                ? "Enter Patient ID (e.g. UDAY4821)"
-                : "Enter Appointment ID (e.g. APT-0910)"
-            }
-          />
+          <div className="billing-search-field">
+            {!searchValue && (
+              <div className="billing-placeholder-track" aria-hidden="true">
+                <span>{placeholderText}</span>
+              </div>
+            )}
+
+            <input
+              type="text"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              placeholder=""
+              aria-label={placeholderText}
+            />
+          </div>
 
           {searchValue && (
             <button
