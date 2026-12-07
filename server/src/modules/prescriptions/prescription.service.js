@@ -1,20 +1,12 @@
 import mongoose from "mongoose";
 import Prescription from "../../models/Prescription.js";
-import "../../models/User.js"; // registers User so populate("doctor") works
 import ApiError from "../../utils/ApiError.js";
 import assertValidId from "../../utils/assertValidId.js";
-
-// Adjust to match the field names in Aayushi's Patient model
-const PATIENT_FIELDS = "name fullName phone";
-
-const withRefs = (query) => {
-  query.populate("doctor", "name role");
-  if (mongoose.models.Patient) query.populate("patient", PATIENT_FIELDS);
-  return query;
-};
+import populateRefs from "../../utils/populateRefs.js";
+import { createFollowUp, parseFutureDate } from "../followups/followup.service.js";
 
 export const createPrescription = async (data, doctorId) => {
-  const { patient, appointment, diagnosis, medicines, advice, notes } = data;
+  const { patient, appointment, diagnosis, medicines, advice, notes, followUpDate } = data;
 
   assertValidId(patient, "patient");
   if (appointment) assertValidId(appointment, "appointment");
@@ -39,12 +31,15 @@ export const createPrescription = async (data, doctorId) => {
     };
   });
 
+  // Validate the follow-up date before saving anything
+  const followUpAt = followUpDate ? parseFutureDate(followUpDate) : null;
+
   if (mongoose.models.Patient) {
     const patientExists = await mongoose.models.Patient.exists({ _id: patient });
     if (!patientExists) throw new ApiError(404, "Patient not found");
   }
 
-  return Prescription.create({
+  const prescription = await Prescription.create({
     patient,
     doctor: doctorId,
     appointment,
@@ -53,6 +48,20 @@ export const createPrescription = async (data, doctorId) => {
     advice,
     notes,
   });
+
+  if (followUpAt) {
+    await createFollowUp(
+      {
+        patient,
+        prescription: prescription._id,
+        followUpDate: followUpAt,
+        reason: `Follow-up for ${prescription.diagnosis}`,
+      },
+      doctorId
+    );
+  }
+
+  return prescription;
 };
 
 // Doctors see only their own prescriptions; admins see all
@@ -68,7 +77,7 @@ export const getPrescriptions = async ({ patient, page, limit }, user) => {
   const limitNum = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 100);
 
   const [prescriptions, total] = await Promise.all([
-    withRefs(
+    populateRefs(
       Prescription.find(filter)
         .sort({ createdAt: -1 })
         .skip((pageNum - 1) * limitNum)
@@ -91,5 +100,5 @@ export const getPrescriptions = async ({ patient, page, limit }, user) => {
 // Full history of one patient, from every doctor (continuity of care)
 export const getPatientHistory = async (patientId) => {
   assertValidId(patientId, "patient");
-  return withRefs(Prescription.find({ patient: patientId }).sort({ createdAt: -1 }));
+  return populateRefs(Prescription.find({ patient: patientId }).sort({ createdAt: -1 }));
 };

@@ -1,13 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/layout/PageHeader";
 import Input from "../../components/common/Input";
+import PatientSelect from "../../components/common/PatientSelect";
+import { createPrescription } from "../../services/prescriptionService";
+import getErrorMessage from "../../utils/getErrorMessage";
 import "../../assets/styles/clinical.css";
-
-// TODO (Day 5): replace with patients from the API
-const PATIENTS = [
-  { id: "p1", name: "Sample Patient One" },
-  { id: "p2", name: "Sample Patient Two" },
-];
 
 const FREQUENCIES = [
   "Once daily",
@@ -27,14 +25,19 @@ const newMedicine = () => ({
 });
 
 export default function PrescriptionForm() {
+  const navigate = useNavigate();
+  const today = new Date().toISOString().split("T")[0];
+
   const [form, setForm] = useState({
     patientId: "",
     diagnosis: "",
     advice: "",
-    notes: "",
+    followUpDate: "",
   });
   const [medicines, setMedicines] = useState([newMedicine()]);
   const [errors, setErrors] = useState({ medicines: {} });
+  const [serverError, setServerError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -51,6 +54,9 @@ export default function PrescriptionForm() {
     const newErrors = { medicines: {} };
     if (!form.patientId) newErrors.patientId = "Select a patient";
     if (!form.diagnosis.trim()) newErrors.diagnosis = "Diagnosis is required";
+    if (form.followUpDate && form.followUpDate < today) {
+      newErrors.followUpDate = "Date cannot be in the past";
+    }
 
     medicines.forEach((m) => {
       const rowErrors = {};
@@ -63,21 +69,30 @@ export default function PrescriptionForm() {
     return newErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validate();
     setErrors(newErrors);
 
-    const hasErrors =
-      Object.keys(newErrors).length > 1 || Object.keys(newErrors.medicines).length > 0;
-    if (hasErrors) return;
+    const { medicines: medicineErrors, ...fieldErrors } = newErrors;
+    if (Object.keys(fieldErrors).length || Object.keys(medicineErrors).length) return;
 
-    // TODO (Day 5): POST to /api/v1/prescriptions
-    const payload = {
-      ...form,
-      medicines: medicines.map(({ id, ...rest }) => rest),
-    };
-    console.log("Prescription data:", payload);
+    setSaving(true);
+    setServerError("");
+    try {
+      await createPrescription({
+        patient: form.patientId,
+        diagnosis: form.diagnosis.trim(),
+        advice: form.advice,
+        followUpDate: form.followUpDate || undefined,
+        medicines: medicines.map(({ id: _id, ...rest }) => rest),
+      });
+      navigate("/prescriptions");
+    } catch (err) {
+      setServerError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -85,26 +100,18 @@ export default function PrescriptionForm() {
       <PageHeader title="New Prescription" subtitle="Record diagnosis and medicines" />
 
       <form className="card" onSubmit={handleSubmit} noValidate>
-        <div className="form-grid">
-          <div className="form-group">
-            <label htmlFor="patientId">Patient</label>
-            <select
-              id="patientId"
-              name="patientId"
-              className={errors.patientId ? "input input-error" : "input"}
-              value={form.patientId}
-              onChange={handleChange}
-            >
-              <option value="">Select patient</option>
-              {PATIENTS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            {errors.patientId && <span className="error-text">{errors.patientId}</span>}
-          </div>
+        {serverError && (
+          <p className="alert-error" role="alert">
+            {serverError}
+          </p>
+        )}
 
+        <div className="form-grid">
+          <PatientSelect
+            value={form.patientId}
+            onChange={handleChange}
+            error={errors.patientId}
+          />
           <Input
             id="diagnosis"
             name="diagnosis"
@@ -196,22 +203,38 @@ export default function PrescriptionForm() {
           + Add medicine
         </button>
 
-        <div className="form-group" style={{ marginTop: "1.25rem" }}>
-          <label htmlFor="advice">Advice</label>
-          <textarea
-            id="advice"
-            name="advice"
-            className="input"
-            rows="3"
-            placeholder="Rest, drink fluids..."
-            value={form.advice}
+        <div className="form-grid" style={{ marginTop: "1.25rem" }}>
+          <div className="form-group">
+            <label htmlFor="advice">Advice</label>
+            <textarea
+              id="advice"
+              name="advice"
+              className="input"
+              rows="3"
+              placeholder="Rest, drink fluids..."
+              value={form.advice}
+              onChange={handleChange}
+            />
+          </div>
+
+          <Input
+            id="followUpDate"
+            name="followUpDate"
+            type="date"
+            min={today}
+            label="Follow-up date (optional)"
+            value={form.followUpDate}
             onChange={handleChange}
+            error={errors.followUpDate}
           />
         </div>
 
         <div className="form-actions">
-          <button type="submit" className="btn-primary">
-            Save prescription
+          <button type="button" className="btn-outline" onClick={() => navigate("/prescriptions")}>
+            Cancel
+          </button>
+          <button type="submit" className="btn-primary" disabled={saving}>
+            {saving ? "Saving..." : "Save prescription"}
           </button>
         </div>
       </form>

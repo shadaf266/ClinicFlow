@@ -3,6 +3,7 @@ import Login from "../features/auth/Login";
 import Register from "../features/auth/Register";
 import Dashboard from "../features/dashboard/Dashboard";
 import PrescriptionForm from "../features/prescriptions/PrescriptionForm";
+import PrescriptionList from "../features/prescriptions/PrescriptionList";
 import FollowUpList from "../features/followups/FollowUpList";
 import FollowUpForm from "../features/followups/FollowUpForm";
 import MainLayout from "../components/layout/MainLayout";
@@ -30,10 +31,11 @@ export default function AppRoutes() {
 
           {/* Doctor and admin only (matches the backend) */}
           <Route element={<RoleRoute allowedRoles={["admin", "doctor"]} />}>
-            <Route path="/prescriptions" element={<Placeholder title="Prescriptions" />} />
+            <Route path="/prescriptions" element={<PrescriptionList />} />
             <Route path="/prescriptions/new" element={<PrescriptionForm />} />
             <Route path="/followups" element={<FollowUpList />} />
             <Route path="/followups/new" element={<FollowUpForm />} />
+            <Route path="/followups/:id/edit" element={<FollowUpForm />} />
           </Route>
         </Route>
       </Route>
